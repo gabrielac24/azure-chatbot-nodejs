@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <title><%= title %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+      /* --- ESTILO GENERAL --- */
+      body {
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        font-family: 'Poppins', sans-serif;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        color: white;
+      }
+
+      /* --- TARJETA PRINCIPAL (Glassmorphism) --- */
+      .chat-wrapper {
+        width: 100%;
+        max-width: 600px;
+        height: 85vh;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* --- HEADER --- */
+      .chat-header {
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+      }
+      .chat-header h1 {
+        font-size: 1.5rem;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+      .status-dot {
+        height: 10px;
+        width: 10px;
+        background-color: #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+        box-shadow: 0 0 10px #00ff88;
+      }
+
+      /* --- AREA DE MENSAJES --- */
+      #chat-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      /* Scrollbar personalizada */
+      #chat-container::-webkit-scrollbar {
+        width: 6px;
+      }
+      #chat-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+      }
+
+      /* --- BURBUJAS DE MENSAJE --- */
+      .message {
+        max-width: 80%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        position: relative;
+        animation: fadeIn 0.3s ease;
+        word-wrap: break-word;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Mensaje del Usuario (Derecha) */
+      .user-msg {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+      }
+
+      /* Mensaje de la IA (Izquierda) */
+      .ai-msg {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.15);
+        color: #e0e0e0;
+        border-bottom-left-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .sender-name {
+        font-size: 0.7rem;
+        opacity: 0.7;
+        margin-bottom: 4px;
+        display: block;
+        font-weight: 600;
+      }
+
+      /* --- INPUT AREA --- */
+      .input-area {
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .input-group-custom {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 30px;
+        padding: 5px 10px 5px 20px;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: 0.3s;
+      }
+
+      .input-group-custom:focus-within {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+        box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+      }
+
+      #m {
+        background: transparent;
+        border: none;
+        color: white;
+        box-shadow: none;
+        width: 100%;
+      }
+      #m::placeholder { color: rgba(255, 255, 255, 0.5); }
+      #m:focus { outline: none; }
+
+      .btn-send {
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s;
+        margin-left: 10px;
+      }
+      .btn-send:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 15px #00c6ff;
+      }
+
+    </style>
+  </head>
+  <body>
+
+    <div class="chat-wrapper">
+      <div class="chat-header">
+        <h1><i class="fas fa-robot me-2"></i><%= title %></h1>
+        <div style="font-size: 0.8rem; opacity: 0.7;">
+          <span class="status-dot"></span>Conectado a Azure OpenAI (uwu)
+        </div>
+      </div>
+
+      <div id="chat-container">
+        <div class="message ai-msg">
+          <span class="sender-name">IA System</span>
+          ¡Hola! Soy tu asistente impulsado por Azure. ¿En qué puedo ayudarte hoy? 🤖
+        </div>
+      </div>
+
+      <div class="input-area">
+        <form id="chat-form">
+          <div class="input-group-custom">
+            <input id="m" type="text" placeholder="Escribe algo increíble..." autocomplete="off" required />
+            <button type="submit" class="btn-send">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <script>
+      var socket = io(); // Conectar al servidor
+
+      var form = document.getElementById('chat-form');
+      var input = document.getElementById('m');
+      var messages = document.getElementById('chat-container');
+
+      // Función para enviar mensaje
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (input.value) {
+          // 1. Mostrar mi mensaje
+          appendMessage('Tú', input.value, 'user-msg');
+          
+          // 2. Enviar al servidor
+          socket.emit('chat message', input.value);
+          
+          // 3. Limpiar input
+          input.value = '';
+        }
+      });
+
+      // Recibir respuesta del servidor
+      socket.on('chat response', function(msg) {
+        appendMessage('IA', msg, 'ai-msg');
+      });
+
+      // Función para agregar mensajes al DOM
+      function appendMessage(sender, text, cssClass) {
+        var div = document.createElement('div');
+        div.className = 'message ' + cssClass;
+        
+        // Si es IA, ponemos un icono pequeño, si es usuario solo nombre
+        var icon = sender === 'IA' ? '<i class="fas fa-robot me-1"></i>' : '';
+        
+        div.innerHTML = `
+          <span class="sender-name">${icon}${sender}</span>
+          ${text}
+        `;
+        
+        messages.appendChild(div);
+        // Scroll automático al fondo
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+      }
+    </script>
+  </body>
+</html>
